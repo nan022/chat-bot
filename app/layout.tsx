@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import {
+  NavigationMenu,
+  NavigationMenuList,
+  NavigationMenuItem,
+  NavigationMenuTrigger,
+  NavigationMenuContent,
+  NavigationMenuLink,
+} from "@/components/ui/navigation-menu";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { ModeToggle } from "@/components/ui/theme-toggle";
+import { NavbarMenu } from "@/components/NavigationMenu";
+import { IsoCube } from "@/components/IsoCube";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,11 +31,31 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <html
+        lang="en"
+        suppressHydrationWarning
+        className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      >
+      <body className="min-h-full flex flex-col">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+        <header className="sticky top-0 z-50 h-14 border-b-[1.5px] border-(--iso-edge) bg-background shadow-[0_3px_0_color-mix(in_oklch,var(--iso-edge)_40%,transparent)]">
+          <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+            <a href="/" className="flex items-center gap-2 font-semibold">
+              <IsoCube className="size-7 shrink-0" />
+              <span className="max-sm:sr-only">Cetbot App</span>
+            </a>
+            <NavbarMenu />
+            <ModeToggle />
+          </div>
+        </header>
+        <main className="flex flex-1 flex-col">{children}</main>
+        </ThemeProvider>
+      </body>
     </html>
   );
 }
