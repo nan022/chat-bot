@@ -80,7 +80,9 @@ export const VoiceSelector = ({
 
   const [open, setOpen] = useControllableState({
     defaultProp: defaultOpen,
-    onChange: onOpenChange,
+    // ponytail: Base UI's eventDetails aren't forwarded through the controllable state
+    onChange: (next) =>
+      onOpenChange?.(next, undefined as unknown as Parameters<NonNullable<typeof onOpenChange>>[1]),
     prop: openProp,
   });
 
