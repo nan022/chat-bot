@@ -14,7 +14,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
---font-sans: var(--font-geist-sans);
+--font-sans: var(--font-nunito);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -56,30 +56,30 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
+  --background: #f7f2ea;
+  --foreground: #1d2a2e;
+  --card: #fffcf7;
+  --card-foreground: #1d2a2e;
+  --popover: #fffcf7;
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
+  --secondary: #efe8dd;
+  --secondary-foreground: #1d2a2e;
+  --muted: #efe8dd;
+  --muted-foreground: #5e6a6d;
+  --accent: #efe8dd;
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #e3dacd;
+  --input: #e3dacd;
+  --ring: #5f8f98;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.875rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -91,19 +91,19 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --background: #0e181c;
+  --foreground: #eef3f2;
+  --card: #142228;
+  --card-foreground: #eef3f2;
+  --popover: #142228;
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
+  --secondary: #1d3038;
+  --secondary-foreground: #eef3f2;
+  --muted: #1d3038;
+  --muted-foreground: #a3b4b7;
+  --accent: #1d3038;
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
@@ -135,71 +135,93 @@
     @apply font-sans;
   }
 }
-/* Isometric style: a solid extruded edge (stacked hard shadows, no blur) is the visual identity of the chat. */
+
+/* Cozy companion theme: one brand color, warm surfaces, soft shapes. */
 :root {
-  --iso-edge: oklch(0.205 0 0);
-  --iso-accent: #175262;
-  --iso-accent-fg: #ffffff;
-  --iso-grid: oklch(0.145 0 0 / 6%);
+  --brand: #175262;
+  --brand-fg: #ffffff;
+  --brand-soft: #dcecef;
+  --mascot-body: #cfe6ea;
+  --mascot-ink: #12404c;
+  --mascot-mark: #12404c; /* floating marks: thinking dots, ?, heart outline */
+  --mascot-leaf: #7fbf9a;
+  --mascot-stem: #4f8f6c;
+  --mascot-blush: #f2a7a0;
 }
 
 .dark {
-  --iso-edge: oklch(0.5 0 0);
-  --iso-accent: #175262;
-  --iso-accent-fg: #ffffff;
-  --iso-grid: oklch(1 0 0 / 5%);
+  --brand: #175262;
+  --brand-fg: #ffffff;
+  --brand-soft: #1f3a43;
+  --mascot-body: #a9d0d7;
+  --mascot-ink: #0f3540;
+  --mascot-mark: #a9d0d7;
+  --mascot-leaf: #7fbf9a;
+  --mascot-stem: #4f8f6c;
+  --mascot-blush: #e79a93;
 }
 
-@utility iso-block {
-  border: 1.5px solid var(--iso-edge);
-  box-shadow:
-    1px 1px 0 var(--iso-edge), 2px 2px 0 var(--iso-edge), 3px 3px 0 var(--iso-edge),
-    4px 4px 0 var(--iso-edge), 5px 5px 0 var(--iso-edge), 6px 6px 0 var(--iso-edge);
+/* Soft lift for the few surfaces that float (chat panel, popups). */
+@utility shadow-soft {
+  box-shadow: 0 1px 2px rgb(16 40 48 / 6%), 0 8px 24px -8px rgb(16 40 48 / 14%);
 }
 
-@utility iso-block-sm {
-  border: 1.5px solid var(--iso-edge);
-  box-shadow: 1px 1px 0 var(--iso-edge), 2px 2px 0 var(--iso-edge), 3px 3px 0 var(--iso-edge);
-}
+/* Kubo mascot motion. One loop per mood, each tells the mood at a glance. */
+.kubo * { transform-box: fill-box; }
+.kubo-body, .kubo-shadow { transform-origin: 50% 100%; }
+.kubo-sprout { transform-origin: 50% 100%; }
+.kubo-eyes { transform-origin: center; }
 
-/* Pressing sinks the block into its own edge: tactile feedback for clickable blocks. */
-@utility iso-press {
-  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
-  &:active:not(:disabled) {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 var(--iso-edge);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
+/* menunggu: slow breathing + blink */
+.kubo--idle .kubo-body { animation: kubo-breathe 4s ease-in-out infinite; }
+.kubo--idle .kubo-eyes { animation: kubo-blink 5s infinite; }
+/* menyimak: gentle nod */
+.kubo--listening .kubo-body { animation: kubo-nod 1.6s ease-in-out infinite; }
+.kubo--listening .kubo-eyes { animation: kubo-blink 4s infinite; }
+/* berpikir: sway + dots */
+.kubo--thinking .kubo-body { animation: kubo-sway 3s ease-in-out infinite; }
+.kubo-dots circle { animation: kubo-dot 1.2s ease-in-out infinite; }
+.kubo-dots circle:nth-child(2) { animation-delay: 0.2s; }
+.kubo-dots circle:nth-child(3) { animation-delay: 0.4s; }
+/* senang: bounce + wiggling sprout */
+.kubo--happy .kubo-body { animation: kubo-bounce 1.2s ease-in-out infinite; }
+.kubo--happy .kubo-shadow { animation: kubo-shadow 1.2s ease-in-out infinite; }
+.kubo--happy .kubo-sprout { animation: kubo-wiggle 0.6s ease-in-out infinite; }
+/* sedih: droop + wilted sprout + falling tear */
+.kubo--sad .kubo-body { animation: kubo-droop 3.5s ease-in-out infinite; }
+.kubo--sad .kubo-sprout { transform: rotate(-25deg); }
+.kubo-tear { animation: kubo-tear 2.4s ease-in infinite; }
+/* bingung: head tilt + bobbing question mark */
+.kubo--confused .kubo-body { animation: kubo-tilt 2.4s ease-in-out infinite; }
+.kubo-question { animation: kubo-float 1.6s ease-in-out infinite; transform-origin: center; }
+/* peduli: soft breathing + rising heart */
+.kubo--caring .kubo-body { animation: kubo-breathe 3s ease-in-out infinite; }
+.kubo-heart { animation: kubo-heart 2.2s ease-out infinite; transform-origin: center; }
+/* semangat: jump + twinkle */
+.kubo--excited .kubo-body { animation: kubo-jump 0.9s ease-in-out infinite; }
+.kubo--excited .kubo-shadow { animation: kubo-shadow 0.9s ease-in-out infinite; }
+.kubo--excited .kubo-sprout { animation: kubo-wiggle 0.45s ease-in-out infinite; }
+.kubo-sparkles path { animation: kubo-twinkle 1.2s ease-in-out infinite; transform-origin: center; }
+.kubo-sparkles path:nth-child(2) { animation-delay: 0.5s; }
 
-/* Isometric lattice (30° / 150° lines) behind the chat panel. */
-@utility iso-grid {
-  background-image:
-    repeating-linear-gradient(30deg, transparent 0 27px, var(--iso-grid) 27px 28px),
-    repeating-linear-gradient(150deg, transparent 0 27px, var(--iso-grid) 27px 28px);
-}
+@keyframes kubo-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97); } }
+@keyframes kubo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes kubo-nod { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(2px) rotate(2deg); } }
+@keyframes kubo-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes kubo-dot { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+@keyframes kubo-bounce { 0%, 100% { transform: translateY(0) scale(1, 1); } 40% { transform: translateY(-7px) scale(0.98, 1.03); } 80% { transform: translateY(0) scale(1.04, 0.96); } }
+@keyframes kubo-jump { 0%, 100% { transform: translateY(0) scale(1.04, 0.96); } 45% { transform: translateY(-12px) scale(0.96, 1.05); } }
+@keyframes kubo-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.15; } 45% { transform: scaleX(0.75); opacity: 0.08; } }
+@keyframes kubo-wiggle { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes kubo-droop { 0%, 100% { transform: translateY(2px) scale(1.02, 0.97); } 50% { transform: translateY(3px) scale(1.04, 0.95); } }
+@keyframes kubo-tear { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+@keyframes kubo-tilt { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes kubo-float { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-4px) rotate(6deg); } }
+@keyframes kubo-heart { 0% { transform: translateY(6px) scale(0.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-12px) scale(1.1); opacity: 0; } }
+@keyframes kubo-twinkle { 0%, 100% { transform: scale(0.6); opacity: 0.4; } 50% { transform: scale(1.1); opacity: 1; } }
 
-/* Nav item: flat at rest, rises into a block on hover / open / current page, sinks when pressed. */
-@utility iso-tab {
-  border: 1.5px solid transparent;
-  transition: transform 120ms ease-out, box-shadow 120ms ease-out, border-color 120ms ease-out;
-  &:hover, &[aria-current="page"], &[data-popup-open] {
-    border-color: var(--iso-edge);
-    box-shadow: 1px 1px 0 var(--iso-edge), 2px 2px 0 var(--iso-edge), 3px 3px 0 var(--iso-edge);
-    transform: translate(-1px, -1px);
-  }
-  &:active {
-    transform: translate(2px, 2px);
-    box-shadow: 0 0 0 var(--iso-edge);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-/* Code blocks in AI answers match the isometric blocks. */
-[data-streamdown="code-block"] {
-  @apply iso-block-sm rounded-md;
+/* Reduced motion: drop whole-body movement (bounce, jump, tilt, sway), keep small in-place cues
+   (blink, thinking dots, tear, heart, ?, sparkles, sprout wiggle) so the mood stays readable. */
+@media (prefers-reduced-motion: reduce) {
+  .kubo .kubo-body, .kubo .kubo-shadow { animation: none !important; }
 }

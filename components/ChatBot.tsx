@@ -5,10 +5,10 @@ import { useChat } from "@ai-sdk/react"
 import type { FileUIPart } from "ai"
 import {
   CopyIcon,
+  HeartHandshakeIcon,
   PaperclipIcon,
   RefreshCcwIcon,
   SquarePenIcon,
-  TriangleAlertIcon,
 } from "lucide-react"
 
 import {
@@ -41,32 +41,37 @@ import {
   PromptInputTextarea,
   usePromptInputAttachments,
 } from "@/components/ai-elements/prompt-input"
-import {
-  Reasoning,
-  ReasoningContent,
-  ReasoningTrigger,
-} from "@/components/ai-elements/reasoning"
 import { Shimmer } from "@/components/ai-elements/shimmer"
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion"
 import { Button } from "@/components/ui/button"
-import { IsoCube } from "@/components/IsoCube"
+import { MASCOT_NAME, Mascot, splitMood, type Mood } from "@/components/Mascot"
+import { cn } from "@/lib/utils"
 
-const SUGGESTIONS = [
-  "Jelaskan proyeksi isometrik dengan contoh sederhana",
-  "Buatkan REST API kecil di Go dengan net/http",
-  "Apa beda Server Component dan Client Component di Next.js?",
+type Mode = "dengar" | "saran"
+
+const MODES: { value: Mode; label: string }[] = [
+  { value: "dengar", label: "Dengarkan aja" },
+  { value: "saran", label: "Kasih saran" },
 ]
 
-// Images go to the model as-is (needs a vision model); text/code files are inlined as text by the API route.
+const STARTERS = [
+  "Aku capek banget hari ini",
+  "Lagi sedih, pengen didengerin aja",
+  "Aku kepikiran soal hubunganku",
+  "Aku cemas soal masa depan",
+  "Akhir-akhir ini aku ngerasa kesepian",
+]
+
+// Images go to the model as-is (needs a vision model); text files are inlined as text by the API route.
 const ACCEPT = [
-  "image/*", "text/*", "application/json", "application/xml",
-  ...".md .csv .json .yml .yaml .toml .xml .sql .html .css .js .jsx .ts .tsx .py .go .java .kt .c .h .cpp .cs .rs .rb .php .sh".split(" "),
+  "image/*", "text/*", "application/json",
+  ...".md .csv .json .txt".split(" "),
 ].join(",")
 const MAX_FILES = 5
 const MAX_FILE_SIZE = 2 * 1024 * 1024
 
 const UPLOAD_ERRORS = {
-  accept: "Tipe file tidak didukung. Gunakan gambar atau file teks/kode.",
+  accept: "Tipe file belum didukung. Kamu bisa kirim gambar atau file teks.",
   max_file_size: "Ukuran file maksimal 2 MB.",
   max_files: `Maksimal ${MAX_FILES} file per pesan.`,
 }
@@ -74,32 +79,49 @@ const UPLOAD_ERRORS = {
 export function ChatBot() {
   const { messages, sendMessage, status, stop, regenerate, setMessages, error } =
     useChat()
+  const [mode, setMode] = useState<Mode>("dengar")
   const [uploadError, setUploadError] = useState<string | null>(null)
+  const [typing, setTyping] = useState(false)
   const busy = status === "submitted" || status === "streaming"
+
+  const last = messages.at(-1)
+  const lastReply = last?.role === "assistant" ? splitMood(textOf(last.parts)) : undefined
+  const waitingForText = busy && !lastReply?.body
+
+  // Kubo's face follows the conversation: confused on error, thinking while replying,
+  // listening while you type, otherwise the mood of its last reply.
+  const headerMood: Mood = error
+    ? "confused"
+    : busy
+      ? (lastReply?.mood ?? "thinking")
+      : typing
+        ? "listening"
+        : (lastReply?.mood ?? "idle")
 
   function send(text: string, files: FileUIPart[] = []) {
     if ((!text.trim() && files.length === 0) || busy) return
     setUploadError(null)
-    void sendMessage({ text, files })
+    setTyping(false)
+    void sendMessage({ text, files }, { body: { mode } })
   }
 
   return (
-    <section className="iso-block flex h-full w-full max-w-3xl min-w-0 flex-col overflow-hidden rounded-lg bg-card">
-      <header className="flex items-center justify-between gap-3 border-b-[1.5px] border-(--iso-edge) px-4 py-3 sm:px-6">
+    <section className="shadow-soft flex h-full w-full max-w-3xl min-w-0 flex-col overflow-hidden rounded-3xl border bg-card">
+      <header className="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <IsoCube className="size-9 shrink-0" />
+          <Mascot mood={headerMood} className="size-11 shrink-0" />
           <div className="min-w-0">
-            <h1 className="leading-tight font-semibold">Cet Bot</h1>
+            <h1 className="leading-tight font-bold">{MASCOT_NAME}</h1>
             <p className="truncate text-xs text-muted-foreground">
-              Asisten AI open source
+              Teman curhatmu, siap dengerin kapan aja
             </p>
           </div>
         </div>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
-          aria-label="Mulai chat baru"
-          className="iso-block-sm iso-press rounded-md"
+          aria-label="Mulai cerita baru"
+          className="rounded-full"
           disabled={messages.length === 0}
           onClick={() => {
             void stop()
@@ -107,133 +129,153 @@ export function ChatBot() {
           }}
         >
           <SquarePenIcon />
-          <span className="hidden sm:inline">Chat baru</span>
+          <span className="hidden sm:inline">Cerita baru</span>
         </Button>
       </header>
 
       <Conversation className="min-h-0">
-        <ConversationContent className="mx-auto w-full max-w-2xl gap-6 px-4 py-6 sm:px-6">
+        <ConversationContent className="mx-auto w-full max-w-2xl gap-5 px-4 py-6 sm:px-6">
           {messages.length === 0 ? (
-            <ConversationEmptyState className="gap-5 py-12">
-              <IsoCube className="size-20" />
-              <div className="space-y-1.5">
-                <h2 className="text-lg font-semibold">Mau bahas apa hari ini?</h2>
-                <p className="max-w-sm text-sm text-muted-foreground">
-                  Ketik pertanyaan di bawah atau pilih salah satu contoh.
-                  Jawaban muncul langsung saat model menulis.
+            <ConversationEmptyState className="gap-4 py-8">
+              <Mascot mood={typing ? "listening" : "idle"} className="size-28" />
+              <div className="space-y-2">
+                <h2 className="text-xl font-bold">Hai, aku {MASCOT_NAME}.</h2>
+                <p className="mx-auto max-w-sm text-muted-foreground">
+                  Lagi kepikiran apa? Cerita aja pelan-pelan, nggak ada yang salah
+                  di sini. Aku dengerin.
                 </p>
               </div>
+              <p className="max-w-xs text-xs text-muted-foreground">
+                {MASCOT_NAME} adalah AI. Ceritamu tidak disimpan di aplikasi ini.
+              </p>
             </ConversationEmptyState>
           ) : (
             messages.map((message, index) => {
               const isLast = index === messages.length - 1
               const streaming = busy && isLast
-              const text = message.parts
-                .map((part) => (part.type === "text" ? part.text : ""))
-                .join("")
+              const raw = textOf(message.parts)
+
+              if (message.role === "user") {
+                return (
+                  <Message key={message.id} from="user">
+                    <MessageFiles parts={message.parts} />
+                    {raw && (
+                      <MessageContent className="text-[0.95rem] group-[.is-user]:rounded-2xl group-[.is-user]:rounded-br-md group-[.is-user]:bg-(--brand-soft)">
+                        <p className="whitespace-pre-wrap">{raw}</p>
+                      </MessageContent>
+                    )}
+                  </Message>
+                )
+              }
+
+              const { mood, body: text } = splitMood(raw)
+              if (!text) return null
 
               return (
-                <Message key={message.id} from={message.role}>
-                  <MessageFiles parts={message.parts} />
-                  {message.parts.map((part, i) => {
-                    if (part.type === "reasoning") {
-                      return (
-                        <Reasoning
-                          key={i}
-                          className="w-full"
-                          defaultOpen={false}
-                          isStreaming={streaming && part.state === "streaming"}
-                        >
-                          <ReasoningTrigger />
-                          <ReasoningContent>{part.text}</ReasoningContent>
-                        </Reasoning>
-                      )
-                    }
-                    if (part.type === "text" && part.text) {
-                      return (
-                        <MessageContent
-                          key={i}
-                          className="group-[.is-user]:iso-block-sm group-[.is-user]:rounded-md"
-                        >
-                          <MessageResponse
-                            isAnimating={streaming}
-                            controls={{ code: { copy: true, download: { filename: "kode" } } }}
+                <Message key={message.id} from="assistant">
+                  <div className="flex items-start gap-3">
+                    <Mascot mood={mood ?? (streaming ? "thinking" : "listening")} className="mt-1 size-9 shrink-0" />
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                      <MessageContent className="rounded-2xl rounded-tl-md bg-muted px-4 py-3 text-[0.95rem] leading-relaxed">
+                        <MessageResponse isAnimating={streaming}>{text}</MessageResponse>
+                      </MessageContent>
+                      {!streaming && (
+                        <MessageActions>
+                          <MessageAction
+                            tooltip="Salin"
+                            onClick={() => navigator.clipboard.writeText(text)}
                           >
-                            {part.text}
-                          </MessageResponse>
-                        </MessageContent>
-                      )
-                    }
-                    return null
-                  })}
-
-                  {message.role === "assistant" && text && !streaming && (
-                    <MessageActions>
-                      <MessageAction
-                        tooltip="Salin"
-                        onClick={() => navigator.clipboard.writeText(text)}
-                      >
-                        <CopyIcon className="size-3.5" />
-                      </MessageAction>
-                      {isLast && (
-                        <MessageAction
-                          tooltip="Buat ulang jawaban"
-                          onClick={() => void regenerate()}
-                        >
-                          <RefreshCcwIcon className="size-3.5" />
-                        </MessageAction>
+                            <CopyIcon className="size-3.5" />
+                          </MessageAction>
+                          {isLast && (
+                            <MessageAction
+                              tooltip="Balas ulang"
+                              onClick={() => void regenerate({ body: { mode } })}
+                            >
+                              <RefreshCcwIcon className="size-3.5" />
+                            </MessageAction>
+                          )}
+                        </MessageActions>
                       )}
-                    </MessageActions>
-                  )}
+                    </div>
+                  </div>
                 </Message>
               )
             })
           )}
 
-          {status === "submitted" && (
-            <Shimmer className="text-sm">Menyiapkan jawaban...</Shimmer>
+          {waitingForText && (
+            <div className="flex items-center gap-3" aria-live="polite">
+              <Mascot mood="thinking" className="size-9 shrink-0" />
+              <Shimmer className="text-sm">{`${MASCOT_NAME} sedang menulis...`}</Shimmer>
+            </div>
           )}
 
           {error && (
             <div
               role="alert"
-              className="iso-block-sm flex flex-wrap items-start gap-3 rounded-md bg-destructive/10 p-3 text-sm"
+              className="flex flex-wrap items-center gap-3 rounded-2xl bg-destructive/10 p-4 text-sm"
             >
-              <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
+              <Mascot mood="confused" className="size-10 shrink-0" />
               <div className="min-w-0 flex-1">
-                <p className="font-medium">Jawaban gagal dimuat</p>
+                <p className="font-semibold">{MASCOT_NAME} belum bisa membalas</p>
                 <p className="break-words text-muted-foreground">
-                  {error.message || "Periksa koneksi atau API key, lalu coba lagi."}
+                  {error.message || "Coba lagi sebentar lagi, ya."}
                 </p>
               </div>
               <Button
                 size="sm"
                 variant="outline"
-                className="iso-press rounded-md"
-                onClick={() => void regenerate()}
+                className="rounded-full"
+                onClick={() => void regenerate({ body: { mode } })}
               >
                 Coba lagi
               </Button>
             </div>
           )}
         </ConversationContent>
-        <ConversationScrollButton className="iso-block-sm" />
+        <ConversationScrollButton />
       </Conversation>
 
-      <div className="border-t-[1.5px] border-(--iso-edge) px-4 pt-3 pb-5 sm:px-6">
+      <div className="border-t px-4 pt-3 pb-4 sm:px-6">
         <div className="mx-auto w-full max-w-2xl space-y-3">
           {messages.length === 0 && (
-            <Suggestions className="gap-3 pr-1 pb-1">
-              {SUGGESTIONS.map((suggestion) => (
+            <Suggestions className="gap-2 pb-1">
+              {STARTERS.map((starter) => (
                 <Suggestion
-                  key={suggestion}
-                  suggestion={suggestion}
+                  key={starter}
+                  suggestion={starter}
                   onClick={send}
-                  className="iso-block-sm iso-press rounded-md"
+                  className="border-(--brand)/25 bg-(--brand-soft)/60 font-normal hover:bg-(--brand-soft)"
                 />
               ))}
             </Suggestions>
           )}
+
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span id="mode-label" className="text-muted-foreground">
+              {MASCOT_NAME} sebaiknya:
+            </span>
+            <div role="radiogroup" aria-labelledby="mode-label" className="flex rounded-full bg-muted p-1">
+              {MODES.map((m) => (
+                <button
+                  key={m.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === m.value}
+                  onClick={() => setMode(m.value)}
+                  className={cn(
+                    "rounded-full px-3 py-1 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    mode === m.value
+                      ? "bg-(--brand) text-(--brand-fg) shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <PromptInput
             onSubmit={(message) => send(message.text, message.files)}
@@ -242,11 +284,14 @@ export function ChatBot() {
             multiple
             maxFiles={MAX_FILES}
             maxFileSize={MAX_FILE_SIZE}
-            className="[&>div]:iso-block-sm [&>div]:rounded-md [&>div]:bg-background"
+            className="[&>div]:rounded-2xl [&>div]:bg-background"
           >
             <PendingAttachments />
             <PromptInputBody>
-              <PromptInputTextarea placeholder="Tulis pesan..." />
+              <PromptInputTextarea
+                placeholder="Ceritain apa aja di sini..."
+                onChange={(e) => setTyping(e.currentTarget.value.trim().length > 0)}
+              />
             </PromptInputBody>
             <PromptInputFooter>
               <AttachButton />
@@ -256,7 +301,7 @@ export function ChatBot() {
               <PromptInputSubmit
                 status={status}
                 onStop={() => void stop()}
-                className="iso-block-sm iso-press rounded-md bg-(--iso-accent) text-(--iso-accent-fg) hover:bg-(--iso-accent)"
+                className="rounded-full bg-(--brand) text-(--brand-fg) hover:bg-(--brand)/90"
               />
             </PromptInputFooter>
           </PromptInput>
@@ -265,17 +310,39 @@ export function ChatBot() {
               {uploadError}
             </p>
           )}
+
+          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+            <HeartHandshakeIcon className="mt-px size-3.5 shrink-0" />
+            <span>
+              {MASCOT_NAME} bukan pengganti psikolog. Kalau kamu butuh bantuan segera,
+              hubungi <strong className="font-semibold text-foreground">119 ext 8</strong>{" "}
+              (
+              <a
+                href="https://healing119.id"
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2"
+              >
+                Healing119
+              </a>
+              ) atau <strong className="font-semibold text-foreground">112</strong>.
+            </span>
+          </p>
         </div>
       </div>
     </section>
   )
 }
 
+function textOf(parts: { type: string; text?: string }[]) {
+  return parts.map((part) => (part.type === "text" ? (part.text ?? "") : "")).join("")
+}
+
 function AttachButton() {
   const { openFileDialog } = usePromptInputAttachments()
   return (
     <PromptInputButton
-      tooltip="Lampirkan gambar atau file kode"
+      tooltip="Lampirkan gambar atau file teks"
       aria-label="Lampirkan file"
       onClick={openFileDialog}
     >
@@ -314,7 +381,7 @@ function MessageFiles({ parts }: { parts: { type: string }[] }) {
       {images.length > 0 && (
         <Attachments variant="grid">
           {images.map((file, i) => (
-            <Attachment key={i} data={{ ...file, id: String(i) }} className="iso-block-sm rounded-md">
+            <Attachment key={i} data={{ ...file, id: String(i) }} className="rounded-2xl">
               <AttachmentPreview />
             </Attachment>
           ))}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Nunito } from "next/font/google";
 import "./globals.css";
 import {
   NavigationMenu,
@@ -12,10 +12,11 @@ import {
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ModeToggle } from "@/components/ui/theme-toggle";
 import { NavbarMenu } from "@/components/NavigationMenu";
-import { IsoCube } from "@/components/IsoCube";
+import { Mascot } from "@/components/Mascot";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Rounded, friendly typeface to match the comforting tone of the companion.
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
 });
 
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <html
         lang="en"
         suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+        className={`${nunito.variable} ${geistMono.variable} h-full antialiased`}
       >
       <body className="min-h-full flex flex-col">
         <ThemeProvider
@@ -43,10 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-        <header className="sticky top-0 z-50 h-14 border-b-[1.5px] border-(--iso-edge) bg-background shadow-[0_3px_0_color-mix(in_oklch,var(--iso-edge)_40%,transparent)]">
+        <header className="sticky top-0 z-50 h-14 border-b bg-background/90 backdrop-blur">
           <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
-            <a href="/" className="flex items-center gap-2 font-semibold">
-              <IsoCube className="size-7 shrink-0" />
+            <a href="/" className="flex items-center gap-2 font-bold">
+              <Mascot className="size-8 shrink-0" />
               <span className="max-sm:sr-only">Cetbot App</span>
             </a>
             <NavbarMenu />

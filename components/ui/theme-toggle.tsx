@@ -17,12 +17,12 @@ export function ModeToggle() {
 
   return (
     <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="outline" size="icon" className="iso-block-sm iso-press relative rounded-md" />}>
+        <DropdownMenuTrigger render={<Button variant="outline" size="icon" className="relative rounded-full" />}>
             <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
             <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
             <span className="sr-only">Toggle theme</span>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="iso-block-sm! rounded-md">
+        <DropdownMenuContent align="end" className="rounded-xl">
             <DropdownMenuItem onClick={() => setTheme("light")}>
             Light
             </DropdownMenuItem>

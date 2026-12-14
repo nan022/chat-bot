@@ -67,25 +67,6 @@ export function NavbarMenu() {
         <NavigationMenuItem>
           <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/" aria-current={current("/")}>Home</Link>} />
         </NavigationMenuItem>
-        <NavigationMenuItem>
-          <NavigationMenuTrigger>Products</NavigationMenuTrigger>
-          <NavigationMenuContent>
-            <ul className="w-96">
-              <ListItem href="/docs" title="AI Models">
-                We Have Super Intelligence Models.
-              </ListItem>
-              <ListItem href="/docs" title="AI Agents">
-                Super AI Agents for Developers.
-              </ListItem>
-              <ListItem href="/docs" title="Hardware for LLM">
-                GPU high-end for running LLM
-              </ListItem>
-            </ul>
-          </NavigationMenuContent>
-        </NavigationMenuItem>
-        <NavigationMenuItem>
-          <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/docs" aria-current={current("/docs")}>Contact</Link>} />
-        </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>
   )

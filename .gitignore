@@ -42,3 +42,5 @@ next-env.d.ts
 
 # AI Agents
 .claude
+# token usage counter (AI_TOKEN_BUDGET)
+/.data
